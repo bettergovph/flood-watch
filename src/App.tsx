@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 
-type Scenario = 'Clear' | '5-Year Flood' | '25-Year Flood' | '50-Year Flood' | '100-Year Flood';
+type Scenario = 'Clear' | '5-Year Flood' | '25-Year Flood' | '100-Year Flood';
 type Tool = 'Flood Wall' | 'Retention Basin' | 'Diversion Channel' | 'Pump Station';
 type LayerKey = 'flood' | 'landslide' | 'stormSurge' | 'debrisFlow' | 'projects' | 'funding' | 'buildings' | 'houses';
 type GeometryKind = 'Point' | 'LineString' | 'Polygon';
@@ -80,12 +80,12 @@ type MitigationFeatureCollection = {
 const datasetUrl = '/datasets/noah_hazard_maps.pmtiles';
 const sourceLayers = ['flood_5yr', 'flood_25yr', 'flood_100yr', 'landslide', 'debris_flow', 'storm_surge_ssa1', 'storm_surge_ssa2', 'storm_surge_ssa3', 'storm_surge_ssa4'];
 
-const scenarios: Array<{ name: Scenario; sourceLayer?: string; depth: string; affected: number; homes: number; roads: number; assets: number; color: string }> = [
-  { name: 'Clear', depth: 'Vanilla map', affected: 0, homes: 0, roads: 0, assets: 0, color: '#94a3b8' },
-  { name: '5-Year Flood', sourceLayer: 'flood_5yr', depth: '0.7 m', affected: 23100, homes: 7180, roads: 52, assets: 4.8, color: '#06b6d4' },
-  { name: '25-Year Flood', sourceLayer: 'flood_25yr', depth: '1.4 m', affected: 58600, homes: 18150, roads: 104, assets: 9.7, color: '#0ea5e9' },
-  { name: '50-Year Flood', sourceLayer: 'flood_25yr', depth: '2.1 m', affected: 91200, homes: 28740, roads: 143, assets: 13.9, color: '#2563eb' },
-  { name: '100-Year Flood', sourceLayer: 'flood_100yr', depth: '3.4 m', affected: 138900, homes: 42180, roads: 184, assets: 18.6, color: '#7c3aed' },
+// One entry per flood map that Project NOAH publishes: 5, 25 and 100-year only.
+const scenarios: Array<{ name: Scenario; sourceLayer?: string }> = [
+  { name: 'Clear' },
+  { name: '5-Year Flood', sourceLayer: 'flood_5yr' },
+  { name: '25-Year Flood', sourceLayer: 'flood_25yr' },
+  { name: '100-Year Flood', sourceLayer: 'flood_100yr' },
 ];
 
 const locations: LocationPreset[] = [
@@ -846,7 +846,7 @@ function MapPreview({
 }
 
 function ScenarioControls({ scenarioName, setScenarioName }: { scenarioName: Scenario; setScenarioName: (value: Scenario) => void }) {
-  return <div className="grid grid-cols-2 gap-2 lg:grid-cols-1 xl:grid-cols-2">{scenarios.map((item) => <button key={item.name} onClick={() => setScenarioName(item.name)} className={`min-w-0 rounded-2xl border p-3 text-left transition ${scenarioName === item.name ? 'border-primary bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-100'}`}><div className="truncate text-sm font-semibold">{item.name}</div><div className="mt-1 text-base font-black leading-tight" style={{ color: item.color }}>{item.depth}</div></button>)}</div>;
+  return <div className="grid grid-cols-2 gap-2 lg:grid-cols-1 xl:grid-cols-2">{scenarios.map((item) => <button key={item.name} onClick={() => setScenarioName(item.name)} className={`min-w-0 rounded-2xl border p-3 text-left transition ${scenarioName === item.name ? 'border-primary bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-100'}`}><div className="truncate text-sm font-semibold">{item.name}</div></button>)}</div>;
 }
 
 function AppButton({ active, children, onClick }: { active?: boolean; children: React.ReactNode; onClick: () => void }) {
@@ -874,7 +874,7 @@ export default function App() {
   const [navigationSeq, setNavigationSeq] = useState(0);
   const [mapViewport, setMapViewport] = useState<MapViewport>({ center: locations[0].center, zoom: locations[0].zoom, bounds: [[116, 4], [127, 21]] });
 
-  const scenario = useMemo(() => scenarios.find((item) => item.name === scenarioName) ?? scenarios[4], [scenarioName]);
+  const scenario = useMemo(() => scenarios.find((item) => item.name === scenarioName) ?? scenarios[scenarios.length - 1], [scenarioName]);
   // PostGIS is now the source of truth for project lookup, so viewport movement
   // should be driven by bbox only. Applying a location text query here can hide
   // valid pins inside the current bounds (for example Naga projects that do not
